@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pill Remind - تذكير الأدوية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32; /* Vert par défaut */
+            --primary-light: #E8F5E8; /* Vert clair par défaut */
+            --primary-dark: #1B5E20; /* Vert foncé par défaut */
+            --pure-white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --warning-yellow: #FFA726;
+            --danger-red: #F44336;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        /* Thème bleu */
+        .theme-blue {
+            --primary-color: #1565C0;
+            --primary-light: #E3F2FD;
+            --primary-dark: #0D47A1;
+        }
+
+        /* Thème violet */
+        .theme-purple {
+            --primary-color: #7B1FA2;
+            --primary-light: #F3E5F5;
+            --primary-dark: #4A148C;
+        }
+
+        /* Thème orange */
+        .theme-orange {
+            --primary-color: #F57C00;
+            --primary-light: #FFF3E0;
+            --primary-dark: #E65100;
+        }
+
+        /* Thème turquoise */
+        .theme-teal {
+            --primary-color: #00796B;
+            --primary-light: #E0F2F1;
+            --primary-dark: #004D40;
+        }
+
+        /* Thème rose */
+        .theme-pink {
+            --primary-color: #C2185B;
+            --primary-light: #FCE4EC;
+            --primary-dark: #880E4F;
+        }
+
+        /* Thème indigo */
+        .theme-indigo {
+            --primary-color: #303F9F;
+            --primary-light: #E8EAF6;
+            --primary-dark: #1A237E;
+        }
+
+        /* Thème marron */
+        .theme-brown {
+            --primary-color: #5D4037;
+            --primary-light: #EFEBE9;
+            --primary-dark: #3E2723;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--pure-white);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 40px;
+            color: var(--primary-color);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-buttons {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .main-content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 50px 14px 14px;
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .medication-list {
+            display: block;
+        }
+
+        .medication-item {
+            background: var(--pure-white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            border-right: 4px solid var(--primary-color);
+            position: relative;
+        }
+
+        .medication-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .medication-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-left: 12px;
+            background-color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+        }
+
+        .medication-checkbox {
+            margin-left: 12px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+
+        .medication-info {
+            flex: 1;
+        }
+
+        .medication-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .medication-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .medication-time {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .medication-date {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .medication-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .status-taken {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .status-missed {
+            background-color: #FFEBEE;
+            color: var(--danger-red);
+        }
+
+        .status-upcoming {
+            background-color: #FFF3E0;
+            color: var(--warning-yellow);
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 25px 0 15px;
+            padding-right: 10px;
+            border-right: 4px solid var(--primary-color);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            background: var(--pure-white);
+            box-shadow: var(--card-shadow);
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--pure-white);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            animation: modalSlide 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal h3 {
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .time-input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            display: none;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-text {
+            color: var(--text-light);
+            font-size: 16px;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .three-dots {
+            margin-right: 10px;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-light);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            left: 0;
+            background-color: var(--pure-white);
+            min-width: 120px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .dropdown-content button {
+            color: var(--text-dark);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            text-align: right;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .dropdown-content button:hover {
+            background-color: var(--light-gray);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--pure-white);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .notification-permission {
+            background: var(--primary-light);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notification-text {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .notification-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+        }
+
+        .history-list {
+            margin-top: 20px;
+        }
+
+        .history-item {
+            background: var(--pure-white);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-med {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .history-status {
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .taken {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .missed {
+            background: #FFEBEE;
+            color: var(--danger-red);
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .medication-item {
+                padding: 14px;
+            }
+
+            .floating-btn {
+                width: 60px;
+                height: 60px;
+                bottom: 20px;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 5000;
+            font-weight: 600;
+            display: none;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 120px;
+            border: 2px dashed var(--light-gray);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            background-color: #f9f9f9;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .image-preview span {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .image-upload-btn {
+            background: var(--light-gray);
+            color: var(--text-dark);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .image-upload-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .image-input {
+            display: none;
+        }
+
+        .backup-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .backup-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .backup-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .backup-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .backup-btn.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .backup-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .share-report-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .share-report-btn:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-buttons">
+                <button class="header-btn" onclick="shareApp()" title="مشاركة">
+                    <i class="fas fa-share-alt"></i>
+                </button>
+                <button class="header-btn" onclick="openSettings()" title="الإعدادات">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+
+            <!-- Logo -->
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                </div>
+            </div>
+            
+            <h1 id="appTitle">Pill Remind</h1>
+            <p class="subtitle" id="appSubtitle">تذكير الأدوية الذكي</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" id="medicationsTab" onclick="switchTab('medications')">
+                    <span id="tabMeds">الأدوية</span>
+                </div>
+                <div class="tab" id="historyTab" onclick="switchTab('history')">
+                    <span id="tabHistory">السجل</span>
+                </div>
+                <div class="tab" id="statsTab" onclick="switchTab('stats')">
+                    <span id="tabStats">الإحصائيات</span>
+                </div>
+            </div>
+
+            <!-- Medications Tab -->
+            <div id="medicationsContent">
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن دواء...">
+                    <div class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+
+                <!-- Notification Permission -->
+                <div class="notification-permission" id="notificationPermission" style="display: none;">
+                    <i class="fas fa-bell" style="font-size: 24px; color: var(--primary-color);"></i>
+                    <div class="notification-text">
+                        <strong id="notifTitle">تمكين الإشعارات</strong>
+                        <p id="notifDesc">احصل على تذكير عند موعد الدواء</p>
+                    </div>
+                    <button class="notification-btn" onclick="requestNotificationPermission()" id="notifBtn">تمكين</button>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <p class="empty-text" id="emptyText">لم تقم بإضافة أي دواء بعد</p>
+                    <button class="btn btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> <span id="addMedBtn">إضافة دواء جديد</span>
+                    </button>
+                </div>
+
+                <!-- Medication List -->
+                <div class="medication-list" id="medicationList">
+                    <h2 class="section-title" id="medsTitle">الأدوية</h2>
+                    <!-- سيتم ملؤها ديناميكيًا -->
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="historyContent" style="display: none;">
+                <h2 class="section-title" id="historyTitle">سجل الأدوية</h2>
+                <div class="history-list" id="historyList">
+                    <!-- سيتم ملؤها ديناميكيًا -->
+                </div>
+            </div>
+
+            <!-- Stats Tab -->
+            <div id="statsContent" style="display: none;">
+                <h2 class="section-title" id="statsTitle">إحصائيات الأدوية</h2>
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalMeds">0</div>
+                        <div class="stat-label" id="totalMedsLabel">إجمالي الأدوية</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="takenMeds">0</div>
+                        <div class="stat-label" id="takenMedsLabel">جرعات متناولة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="missedMeds">0</div>
+                        <div class="stat-label" id="missedMedsLabel">جرعات فائتة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="complianceRate">0%</div>
+                        <div class="stat-label" id="complianceLabel">معدل الالتزام</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title" id="upcomingTitle">الأدوية القادمة</h2>
+                <div id="upcomingMeds">
+                    <!-- سيتم ملؤها ديناميكيًا -->
+                </div>
+
+                <!-- زر مشاركة التقرير -->
+                <button class="share-report-btn" onclick="generateAndShareReport()" id="shareReportBtn">
+                    <i class="fas fa-share"></i> مشاركة التقرير
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button class="floating-btn" onclick="openAddModal()">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Add Medication Modal -->
+        <div class="modal" id="addModal">
+            <div class="modal-content">
+                <h3 id="modalTitle">إضافة دواء جديد</h3>
+                <form id="medicationForm">
+                    <input type="hidden" id="medicationId">
+                    <div class="form-group">
+                        <label id="medNameLabel">اسم الدواء</label>
+                        <input type="text" id="medicationName" placeholder="مثال: فيتامين سي" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="medImageLabel">صورة الدواء (اختياري)</label>
+                        <div class="image-preview" id="imagePreview">
+                            <span id="imagePreviewText">لم يتم اختيار صورة</span>
+                        </div>
+                        <label for="medicationImage" class="image-upload-btn">
+                            <i class="fas fa-upload"></i> اختيار صورة
+                        </label>
+                        <input type="file" id="medicationImage" class="image-input" accept="image/*" onchange="previewImage()">
+                    </div>
+                    <div class="form-group">
+                        <label id="medDosageLabel">عدد الجرعات اليومية</label>
+                        <select id="medicationDosage" required onchange="updateTimeInputs()">
+                            <option value="1">مرة واحدة</option>
+                            <option value="2">مرتين</option>
+                            <option value="3">3 مرات</option>
+                            <option value="4">4 مرات</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="medTimesLabel">أوقات الجرعات</label>
+                        <div class="time-inputs" id="timeInputs">
+                            <input type="time" class="time-input" id="medicationTime1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label id="medNotesLabel">ملاحظات (اختياري)</label>
+                        <textarea id="medicationNotes" rows="2" placeholder="مع الطعام، قبل النوم..."></textarea>
+                    </div>
+                </form>
+                <div class="modal-buttons">
+                    <button class="btn btn-secondary" onclick="closeModal()" id="cancelBtn">إلغاء</button>
+                    <button class="btn btn-primary" onclick="saveMedication()" id="saveBtn">حفظ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal" id="settingsModal">
+            <div class="modal-content">
+                <h3 id="settingsTitle">الإعدادات</h3>
+                <div class="form-group">
+                    <label id="themeLabel">لون التطبيق</label>
+                    <select id="appTheme">
+                        <option value="green">أخضر</option>
+                        <option value="blue">أزرق</option>
+                        <option value="purple">بنفسجي</option>
+                        <option value="orange">برتقالي</option>
+                        <option value="teal">أزرق مخضر</option>
+                        <option value="pink">وردي</option>
+                        <option value="indigo">نيلي</option>
+                        <option value="brown">بني</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="reminderLabel">تذكير قبل الموعد (دقائق)</label>
+                    <select id="reminderTime">
+                        <option value="5">5 دقائق</option>
+                        <option value="10">10 دقائق</option>
+                        <option value="15">15 دقيقة</option>
+                        <option value="30">30 دقيقة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="notificationsLabel">تفعيل التنبيهات</label>
+                    <select id="notificationsEnabled">
+                        <option value="true">نعم</option>
+                        <option value="false">لا</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="languageLabel">اللغة</label>
+                    <select id="appLanguage">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                    </select>
+                </div>
+
+                <!-- قسم النسخ الاحتياطي -->
+                <div class="backup-section">
+                    <h4 id="backupTitle">النسخ الاحتياطي للبيانات</h4>
+                    <div class="backup-buttons">
+                        <button class="backup-btn" onclick="exportData()" id="exportBtn">تصدير البيانات</button>
+                        <button class="backup-btn primary" onclick="document.getElementById('importInput').click()" id="importBtn">استيراد البيانات</button>
+                        <input type="file" id="importInput" accept=".json" style="display: none;" onchange="importData(this.files)">
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn btn-secondary" onclick="closeSettings()" id="cancelSettingsBtn">إلغاء</button>
+                    <button class="btn btn-primary" onclick="saveSettings()" id="saveSettingsBtn">حفظ الإعدادات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        let medications = JSON.parse(localStorage.getItem('medications')) || [];
+        let nextId = parseInt(localStorage.getItem('nextId')) || 1;
+        let currentEditId = null;
+        let settings = JSON.parse(localStorage.getItem('settings')) || {
+            theme: 'green',
+            reminderTime: '10',
+            notificationsEnabled: 'true',
+            language: 'ar'
+        };
+        let history = JSON.parse(localStorage.getItem('medicationHistory')) || [];
+        let currentTab = 'medications';
+        let notificationPermission = false;
+        let selectedImage = null;
+
+        // ترجمة النصوص للغات المختلفة
+        const translations = {
+            ar: {
+                appTitle: "Pill Remind",
+                appSubtitle: "تذكير الأدوية الذكي",
+                tabMeds: "الأدوية",
+                tabHistory: "السجل",
+                tabStats: "الإحصائيات",
+                notifTitle: "تمكين الإشعارات",
+                notifDesc: "احصل على تذكير عند موعد الدواء",
+                notifBtn: "تمكين",
+                emptyText: "لم تقم بإضافة أي دواء بعد",
+                addMedBtn: "إضافة دواء جديد",
+                medsTitle: "الأدوية",
+                historyTitle: "سجل الأدوية",
+                statsTitle: "إحصائيات الأدوية",
+                totalMedsLabel: "إجمالي الأدوية",
+                takenMedsLabel: "جرعات متناولة",
+                missedMedsLabel: "جرعات فائتة",
+                complianceLabel: "معدل الالتزام",
+                upcomingTitle: "الأدوية القادمة",
+                modalTitle: "إضافة دواء جديد",
+                medNameLabel: "اسم الدواء",
+                medImageLabel: "صورة الدواء (اختياري)",
+                medDosageLabel: "عدد الجرعات اليومية",
+                medTimesLabel: "أوقات الجرعات",
+                medNotesLabel: "ملاحظات (اختياري)",
+                cancelBtn: "إلغاء",
+                saveBtn: "حفظ",
+                settingsTitle: "الإعدادات",
+                themeLabel: "لون التطبيق",
+                reminderLabel: "تذكير قبل الموعد (دقائق)",
+                notificationsLabel: "تفعيل التنبيهات",
+                languageLabel: "اللغة",
+                cancelSettingsBtn: "إلغاء",
+                saveSettingsBtn: "حفظ الإعدادات",
+                backupTitle: "النسخ الاحتياطي للبيانات",
+                exportBtn: "تصدير البيانات",
+                importBtn: "استيراد البيانات",
+                shareReportBtn: "مشاركة التقرير"
+            },
+            en: {
+                appTitle: "Pill Remind",
+                appSubtitle: "Smart Medication Reminder",
+                tabMeds: "Medications",
+                tabHistory: "History",
+                tabStats: "Statistics",
+                notifTitle: "Enable Notifications",
+                notifDesc: "Get reminders when it's time for your medication",
+                notifBtn: "Enable",
+                emptyText: "You haven't added any medications yet",
+                addMedBtn: "Add New Medication",
+                medsTitle: "Medications",
+                historyTitle: "Medication History",
+                statsTitle: "Medication Statistics",
+                totalMedsLabel: "Total Medications",
+                takenMedsLabel: "Doses Taken",
+                missedMedsLabel: "Doses Missed",
+                complianceLabel: "Compliance Rate",
+                upcomingTitle: "Upcoming Medications",
+                modalTitle: "Add New Medication",
+                medNameLabel: "Medication Name",
+                medImageLabel: "Medication Image (Optional)",
+                medDosageLabel: "Daily Dosage Count",
+                medTimesLabel: "Dosage Times",
+                medNotesLabel: "Notes (Optional)",
+                cancelBtn: "Cancel",
+                saveBtn: "Save",
+                settingsTitle: "Settings",
+                themeLabel: "App Color",
+                reminderLabel: "Reminder Before Time (Minutes)",
+                notificationsLabel: "Enable Notifications",
+                languageLabel: "Language",
+                cancelSettingsBtn: "Cancel",
+                saveSettingsBtn: "Save Settings",
+                backupTitle: "Data Backup",
+                exportBtn: "Export Data",
+                importBtn: "Import Data",
+                shareReportBtn: "Share Report"
+            },
+            fr: {
+                appTitle: "Pill Remind",
+                appSubtitle: "Rappel de Médicaments Intelligent",
+                tabMeds: "Médicaments",
+                tabHistory: "Historique",
+                tabStats: "Statistiques",
+                notifTitle: "Activer les Notifications",
+                notifDesc: "Recevez des rappels pour prendre vos médicaments",
+                notifBtn: "Activer",
+                emptyText: "Vous n'avez pas encore ajouté de médicaments",
+                addMedBtn: "Ajouter un Nouveau Médicament",
+                medsTitle: "Médicaments",
+                historyTitle: "Historique des Médicaments",
+                statsTitle: "Statistiques des Médicaments",
+                totalMedsLabel: "Total des Médicaments",
+                takenMedsLabel: "Doses Prises",
+                missedMedsLabel: "Doses Manquées",
+                complianceLabel: "Taux de Conformité",
+                upcomingTitle: "Médicaments à Venir",
+                modalTitle: "Ajouter un Nouveau Médicament",
+                medNameLabel: "Nom du Médicament",
+                medImageLabel: "Image du Médicament (Optionnel)",
+                medDosageLabel: "Nombre de Doses Quotidiennes",
+                medTimesLabel: "Heures des Doses",
+                medNotesLabel: "Notes (Optionnel)",
+                cancelBtn: "Annuler",
+                saveBtn: "Enregistrer",
+                settingsTitle: "Paramètres",
+                themeLabel: "Couleur de l'Application",
+                reminderLabel: "Rappel Avant l'Heure (Minutes)",
+                notificationsLabel: "Activer les Notifications",
+                languageLabel: "Langue",
+                cancelSettingsBtn: "Annuler",
+                saveSettingsBtn: "Enregistrer les Paramètres",
+                backupTitle: "Sauvegarde des Données",
+                exportBtn: "Exporter les Données",
+                importBtn: "Importer les Données",
+                shareReportBtn: "Partager le Rapport"
+            }
+        };
+
+        // تهيئة التطبيق عند التحميل
+        function initApp() {
+            applySettings();
+            renderMedications();
+            updateStats();
+            checkNotificationPermission();
+            setupServiceWorker();
+            setupLanguage();
+        }
+
+        // إعداد Service Worker للإشعارات
+        function setupServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('Service Worker registered with scope:', registration.scope);
+                }).catch(function(error) {
+                    console.log('Service Worker registration failed:', error);
+                });
+            }
+        }
+
+        // التحقق من إذن الإشعارات
+        function checkNotificationPermission() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    notificationPermission = true;
+                    document.getElementById('notificationPermission').style.display = 'none';
+                } else {
+                    document.getElementById('notificationPermission').style.display = 'flex';
+                }
+            }
+        }
+
+        // طلب إذن الإشعارات
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(function(permission) {
+                    if (permission === 'granted') {
+                        notificationPermission = true;
+                        document.getElementById('notificationPermission').style.display = 'none';
+                        showToast('تم تمكين الإشعارات بنجاح');
+                    }
+                });
+            }
+        }
+
+        // تطبيق الإعدادات
+        function applySettings() {
+            // تطبيق اللون
+            document.documentElement.className = '';
+            document.documentElement.classList.add(`theme-${settings.theme}`);
+            
+            // تطبيق اللغة
+            setupLanguage();
+            
+            // تحديث عناصر واجهة المستخدم بناءً على الإعدادات
+            document.getElementById('appTheme').value = settings.theme;
+            document.getElementById('reminderTime').value = settings.reminderTime;
+            document.getElementById('notificationsEnabled').value = settings.notificationsEnabled;
+            document.getElementById('appLanguage').value = settings.language;
+        }
+
+        // إعداد اللغة
+        function setupLanguage() {
+            const lang = settings.language;
+            const texts = translations[lang];
+            
+            for (const [key, value] of Object.entries(texts)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = value;
+                }
+            }
+            
+            // تحديث اتجاه النص
+            if (lang === 'ar') {
+                document.documentElement.dir = 'rtl';
+                document.documentElement.lang = 'ar';
+            } else {
+                document.documentElement.dir = 'ltr';
+                document.documentElement.lang = lang;
+            }
+        }
+
+        // فتح نافذة الإعدادات
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        // إغلاق نافذة الإعدادات
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // حفظ الإعدادات
+        function saveSettings() {
+            settings.theme = document.getElementById('appTheme').value;
+            settings.reminderTime = document.getElementById('reminderTime').value;
+            settings.notificationsEnabled = document.getElementById('notificationsEnabled').value;
+            settings.language = document.getElementById('appLanguage').value;
+            
+            localStorage.setItem('settings', JSON.stringify(settings));
+            applySettings();
+            closeSettings();
+            showToast('تم حفظ الإعدادات بنجاح');
+        }
+
+        // تصدير البيانات
+        function exportData() {
+            const data = {
+                medications: medications,
+                history: history,
+                settings: settings,
+                nextId: nextId
+            };
+            
+            const dataStr = JSON.stringify(data);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `pill-remind-backup-${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('تم تصدير البيانات بنجاح');
+        }
+
+        // استيراد البيانات
+        function importData(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.medications) medications = data.medications;
+                    if (data.history) history = data.history;
+                    if (data.settings) settings = data.settings;
+                    if (data.nextId) nextId = data.nextId;
+                    
+                    localStorage.setItem('medications', JSON.stringify(medications));
+                    localStorage.setItem('medicationHistory', JSON.stringify(history));
+                    localStorage.setItem('settings', JSON.stringify(settings));
+                    localStorage.setItem('nextId', nextId);
+                    
+                    applySettings();
+                    renderMedications();
+                    updateStats();
+                    
+                    showToast('تم استيراد البيانات بنجاح');
+                } catch (error) {
+                    showToast('خطأ في استيراد البيانات', true);
+                    console.error('Error importing data:', error);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // توليد ومشاركة التقرير
+        function generateAndShareReport() {
+            // في تطبيق حقيقي، يمكن إنشاء تقرير PDF أو صورة
+            // هنا نستخدم تقرير نصي مبسط للمثال
+            
+            let reportText = `Pill Remind Report - ${new Date().toLocaleDateString()}\n\n`;
+            reportText += `Total Medications: ${medications.length}\n`;
+            reportText += `Doses Taken: ${history.filter(h => h.status === 'taken').length}\n`;
+            reportText += `Doses Missed: ${history.filter(h => h.status === 'missed').length}\n`;
+            reportText += `Compliance Rate: ${calculateComplianceRate()}%\n\n`;
+            
+            reportText += "Medications:\n";
+            medications.forEach(med => {
+                reportText += `- ${med.name} (${med.dosage} times/day)\n`;
+            });
+            
+            // محاولة استخدام Web Share API إذا كان متاحًا
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Pill Remind Report',
+                    text: reportText,
+                    // في تطبيق حقيقي، يمكن مشاركة ملف بدلاً من النص
+                }).catch(error => {
+                    console.log('Error sharing:', error);
+                    copyToClipboard(reportText);
+                });
+            } else {
+                copyToClipboard(reportText);
+            }
+        }
+
+        // نسخ النص إلى الحافظة
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('تم نسخ التقرير إلى الحافظة');
+        }
+
+        // عرض الأدوية
+        function renderMedications() {
+            const medicationList = document.getElementById('medicationList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (medications.length === 0) {
+                medicationList.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            medicationList.style.display = 'block';
+            emptyState.style.display = 'none';
+            
+            medicationList.innerHTML = '<h2 class="section-title" id="medsTitle">' + translations[settings.language].medsTitle + '</h2>';
+            
+            medications.forEach(med => {
+                const nextTime = getNextTime(med.times);
+                const status = getMedicationStatus(med, nextTime);
+                
+                const medElement = document.createElement('div');
+                medElement.className = 'medication-item';
+                medElement.innerHTML = `
+                    <div class="three-dots" onclick="toggleDropdown(this)">
+                        <i class="fas fa-ellipsis-v"></i>
+                        <div class="dropdown-content">
+                            <button onclick="editMedication(${med.id})">تعديل</button>
+                            <button onclick="deleteMedication(${med.id})">حذف</button>
+                        </div>
+                    </div>
+                    ${med.image ? `<img src="${med.image}" class="medication-image" alt="${med.name}">` : 
+                                  `<div class="medication-image"><i class="fas fa-pills"></i></div>`}
+                    <div class="medication-info">
+                        <div class="medication-name">${med.name}</div>
+                        <div class="medication-details">
+                            <div class="medication-time">${med.times.join(' - ')}</div>
+                            <div class="medication-date">${nextTime}</div>
+                        </div>
+                        <span class="medication-status status-${status}">${getStatusText(status)}</span>
+                    </div>
+                    <input type="checkbox" class="medication-checkbox" onchange="toggleMedicationTaken(${med.id}, this.checked)">
+                `;
+                
+                medicationList.appendChild(medElement);
+            });
+        }
+
+        // الحصول على حالة الدواء
+        function getMedicationStatus(med, nextTime) {
+            // هذه دالة مبسطة، في تطبيق حقيقي يجب أن تكون أكثر تعقيدًا
+            const now = new Date();
+            const nextTimeDate = new Date(nextTime);
+            
+            if (now > nextTimeDate) {
+                return 'missed';
+            } else if (now.getHours() === nextTimeDate.getHours() && now.getMinutes() === nextTimeDate.getMinutes()) {
+                return 'upcoming';
+            } else {
+                return 'taken';
+            }
+        }
+
+        // الحصول على نص الحالة
+        function getStatusText(status) {
+            if (settings.language === 'ar') {
+                return status === 'taken' ? 'متناول' : status === 'missed' ? 'فائت' : 'قادم';
+            } else if (settings.language === 'fr') {
+                return status === 'taken' ? 'Pris' : status === 'missed' ? 'Manqué' : 'À venir';
+            } else {
+                return status === 'taken' ? 'Taken' : status === 'missed' ? 'Missed' : 'Upcoming';
+            }
+        }
+
+        // الحصول على الوقت التالي للدواء
+        function getNextTime(times) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            for (const time of times) {
+                const [hours, minutes] = time.split(':').map(Number);
+                const timeInMinutes = hours * 60 + minutes;
+                
+                if (timeInMinutes > currentTime) {
+                    return `${hours}:${minutes < 10 ? '0' + minutes : minutes}`;
+                }
+            }
+            
+            // إذا لم يتم العثور على وقت في المستقبل، نعود إلى أول وقت في اليوم التالي
+            return times[0];
+        }
+
+        // التبديل بين علامات التبويب
+        function switchTab(tabName) {
+            document.getElementById('medicationsContent').style.display = tabName === 'medications' ? 'block' : 'none';
+            document.getElementById('historyContent').style.display = tabName === 'history' ? 'block' : 'none';
+            document.getElementById('statsContent').style.display = tabName === 'stats' ? 'block' : 'none';
+            
+            document.getElementById('medicationsTab').classList.toggle('active', tabName === 'medications');
+            document.getElementById('historyTab').classList.toggle('active', tabName === 'history');
+            document.getElementById('statsTab').classList.toggle('active', tabName === 'stats');
+            
+            currentTab = tabName;
+            
+            if (tabName === 'history') {
+                renderHistory();
+            } else if (tabName === 'stats') {
+                updateStats();
+            }
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            document.getElementById('totalMeds').textContent = medications.length;
+            
+            const takenCount = history.filter(h => h.status === 'taken').length;
+            const missedCount = history.filter(h => h.status === 'missed').length;
+            
+            document.getElementById('takenMeds').textContent = takenCount;
+            document.getElementById('missedMeds').textContent = missedCount;
+            document.getElementById('complianceRate').textContent = calculateComplianceRate() + '%';
+            
+            renderUpcomingMeds();
+        }
+
+        // حساب معدل الالتزام
+        function calculateComplianceRate() {
+            const takenCount = history.filter(h => h.status === 'taken').length;
+            const totalCount = history.length;
+            
+            if (totalCount === 0) return 0;
+            
+            return Math.round((takenCount / totalCount) * 100);
+        }
+
+        // عرض الأدوية القادمة
+        function renderUpcomingMeds() {
+            const upcomingMeds = document.getElementById('upcomingMeds');
+            upcomingMeds.innerHTML = '';
+            
+            medications.forEach(med => {
+                const nextTime = getNextTime(med.times);
+                
+                const medElement = document.createElement('div');
+                medElement.className = 'history-item';
+                medElement.innerHTML = `
+                    <div class="history-info">
+                        <div class="history-med">${med.name}</div>
+                        <div class="history-time">${nextTime}</div>
+                    </div>
+                    <span class="history-status taken">قادم</span>
+                `;
+                
+                upcomingMeds.appendChild(medElement);
+            });
+        }
+
+        // عرض السجل
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: var(--text-light);">لا يوجد سجل حتى الآن</p>';
+                return;
+            }
+            
+            // عرض آخر 20 عنصر في السجل
+            const recentHistory = history.slice(-20).reverse();
+            
+            recentHistory.forEach(item => {
+                const historyElement = document.createElement('div');
+                historyElement.className = 'history-item';
+                historyElement.innerHTML = `
+                    <div class="history-info">
+                        <div class="history-med">${item.name}</div>
+                        <div class="history-time">${item.time} - ${item.date}</div>
+                    </div>
+                    <span class="history-status ${item.status}">${getStatusText(item.status)}</span>
+                `;
+                
+                historyList.appendChild(historyElement);
+            });
+        }
+
+        // فتح نافذة إضافة دواء
+        function openAddModal() {
+            currentEditId = null;
+            document.getElementById('medicationForm').reset();
+            document.getElementById('medicationId').value = '';
+            document.getElementById('imagePreview').innerHTML = '<span id="imagePreviewText">لم يتم اختيار صورة</span>';
+            selectedImage = null;
+            updateTimeInputs();
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        // إغلاق النافذة
+        function closeModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+
+        // تحديث حقول إدخال الوقت بناءً على عدد الجرعات
+        function updateTimeInputs() {
+            const dosage = parseInt(document.getElementById('medicationDosage').value);
+            const timeInputsContainer = document.getElementById('timeInputs');
+            
+            timeInputsContainer.innerHTML = '';
+            
+            for (let i = 1; i <= dosage; i++) {
+                const timeInput = document.createElement('input');
+                timeInput.type = 'time';
+                timeInput.className = 'time-input';
+                timeInput.id = `medicationTime${i}`;
+                timeInput.required = true;
+                
+                // تعيين وقت افتراضي
+                if (i === 1) timeInput.value = '08:00';
+                if (i === 2) timeInput.value = '14:00';
+                if (i === 3) timeInput.value = '20:00';
+                if (i === 4) timeInput.value = '22:00';
+                
+                timeInputsContainer.appendChild(timeInput);
+            }
+        }
+
+        // معاينة الصورة المختارة
+        function previewImage() {
+            const fileInput = document.getElementById('medicationImage');
+            const preview = document.getElementById('imagePreview');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="معاينة الصورة">`;
+                    selectedImage = e.target.result;
+                };
+                
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        // حفظ الدواء
+        function saveMedication() {
+            const name = document.getElementById('medicationName').value;
+            const dosage = parseInt(document.getElementById('medicationDosage').value);
+            const notes = document.getElementById('medicationNotes').value;
+            
+            // جمع الأوقات
+            const times = [];
+            for (let i = 1; i <= dosage; i++) {
+                const time = document.getElementById(`medicationTime${i}`).value;
+                if (time) times.push(time);
+            }
+            
+            if (!name || times.length === 0) {
+                showToast('يرجى ملء جميع الحقول المطلوبة', true);
+                return;
+            }
+            
+            const medication = {
+                id: currentEditId || nextId,
+                name,
+                dosage,
+                times,
+                notes,
+                image: selectedImage || null,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (currentEditId) {
+                // تحديث الدواء الحالي
+                const index = medications.findIndex(m => m.id === currentEditId);
+                if (index !== -1) {
+                    medications[index] = medication;
+                }
+            } else {
+                // إضافة دواء جديد
+                medications.push(medication);
+                nextId++;
+                localStorage.setItem('nextId', nextId);
+            }
+            
+            localStorage.setItem('medications', JSON.stringify(medications));
+            renderMedications();
+            closeModal();
+            
+            showToast(currentEditId ? 'تم تحديث الدواء بنجاح' : 'تم إضافة الدواء بنجاح');
+            
+            // جدولة الإشعارات
+            scheduleNotifications(medication);
+        }
+
+        // جدولة الإشعارات
+        function scheduleNotifications(medication) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') {
+                return;
+            }
+            
+            medication.times.forEach(time => {
+                const [hours, minutes] = time.split(':').map(Number);
+                const now = new Date();
+                const notificationTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
+                
+                // إذا كان الوقت قد فات اليوم، نضيف يوم
+                if (notificationTime < now) {
+                    notificationTime.setDate(notificationTime.getDate() + 1);
+                }
+                
+                const timeDiff = notificationTime.getTime() - now.getTime();
+                
+                if (timeDiff > 0) {
+                    setTimeout(() => {
+                        new Notification('Pill Remind', {
+                            body: `حان وقت تناول ${medication.name}`,
+                            icon: '/icon-192.png'
+                        });
+                    }, timeDiff - (parseInt(settings.reminderTime) * 60 * 1000));
+                }
+            });
+        }
+
+        // تعديل دواء
+        function editMedication(id) {
+            const medication = medications.find(m => m.id === id);
+            if (!medication) return;
+            
+            currentEditId = id;
+            document.getElementById('medicationId').value = id;
+            document.getElementById('medicationName').value = medication.name;
+            document.getElementById('medicationDosage').value = medication.dosage;
+            document.getElementById('medicationNotes').value = medication.notes || '';
+            
+            // تعيين الصورة إذا كانت موجودة
+            if (medication.image) {
+                document.getElementById('imagePreview').innerHTML = `<img src="${medication.image}" alt="معاينة الصورة">`;
+                selectedImage = medication.image;
+            } else {
+                document.getElementById('imagePreview').innerHTML = '<span id="imagePreviewText">لم يتم اختيار صورة</span>';
+                selectedImage = null;
+            }
+            
+            // تحديث حقول الوقت
+            updateTimeInputs();
+            
+            // تعيين الأوقات
+            medication.times.forEach((time, index) => {
+                if (index < medication.dosage) {
+                    document.getElementById(`medicationTime${index + 1}`).value = time;
+                }
+            });
+            
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        // حذف دواء
+        function deleteMedication(id) {
+            if (confirm('هل أنت متأكد من أنك تريد حذف هذا الدواء؟')) {
+                medications = medications.filter(m => m.id !== id);
+                localStorage.setItem('medications', JSON.stringify(medications));
+                renderMedications();
+                showToast('تم حذف الدواء بنجاح');
+            }
+        }
+
+        // التبديل بين حالة تناول الدواء
+        function toggleMedicationTaken(id, isTaken) {
+            const medication = medications.find(m => m.id === id);
+            if (!medication) return;
+            
+            const now = new Date();
+            const dateString = now.toLocaleDateString();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            const historyItem = {
+                id: Date.now(),
+                medicationId: id,
+                name: medication.name,
+                time: timeString,
+                date: dateString,
+                status: isTaken ? 'taken' : 'missed',
+                timestamp: now.toISOString()
+            };
+            
+            history.push(historyItem);
+            localStorage.setItem('medicationHistory', JSON.stringify(history));
+            
+            if (currentTab === 'history') {
+                renderHistory();
+            } else if (currentTab === 'stats') {
+                updateStats();
+            }
+            
+            showToast(isTaken ? 'تم تسجيل تناول الدواء' : 'تم تسجيل تفويت الدواء');
+        }
+
+        // التبديل بين القوائم المنسدلة
+        function toggleDropdown(element) {
+            const dropdowns = document.getElementsByClassName('dropdown-content');
+            for (let i = 0; i < dropdowns.length; i++) {
+                dropdowns[i].style.display = 'none';
+            }
+            
+            const dropdown = element.nextElementSibling;
+            if (dropdown) {
+                dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            }
+        }
+
+        // مشاركة التطبيق
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Pill Remind',
+                    text: 'تطبيق Pill Remind لتذكيرك بأدويتك في الوقت المحدد',
+                    url: window.location.href
+                }).catch(error => {
+                    console.log('Error sharing:', error);
+                });
+            } else {
+                showToast('ميزة المشاركة غير مدعومة في هذا المتصفح', true);
+            }
+        }
+
+        // عرض رسالة toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            
+            toast.textContent = message;
+            toast.style.backgroundColor = isError ? 'var(--danger-red)' : 'var(--primary-color)';
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // تهيئة التطبيق عند تحميل الصفحة
+        window.onload = initApp;
+    </script>
+
+    <!-- Toast Element -->
+    <div id="toast"></div>
+</body>
+</html>
